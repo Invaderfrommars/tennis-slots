@@ -1,0 +1,2130 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Проверка слотов теннисных кортов - ITC by WeGym Царицыно</title>
+    <style>
+        :root {
+            --court-deep: #071e18;
+            --court-dark: #0d352a;
+            --court-mid: #135240;
+            --court-accent: #197258;
+            --ball-lime: #d2f326;
+            --ball-lime-hover: #ddf84d;
+            --ball-lime-soft: rgba(210, 243, 38, 0.16);
+            --surface: rgba(255, 255, 255, 0.94);
+            --surface-solid: #ffffff;
+            --surface-muted: #f4f7f5;
+            --border-subtle: rgba(13, 53, 42, 0.11);
+            --text-primary: #10251e;
+            --text-secondary: #4c645c;
+            --text-muted: #768b84;
+            --danger: #d64545;
+            --danger-bg: #fdf2f2;
+            --warning: #d9822b;
+            --warning-bg: #fff8eb;
+            --radius-lg: 22px;
+            --radius-md: 14px;
+            --radius-sm: 10px;
+            --shadow-main: 0 24px 64px rgba(3, 18, 13, 0.48), 0 4px 16px rgba(3, 18, 13, 0.25);
+            --shadow-card: 0 2px 10px rgba(13, 53, 42, 0.06);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            padding: 28px 16px 48px;
+            font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, sans-serif;
+            color: var(--text-primary);
+            background:
+                radial-gradient(circle at 18% 12%, rgba(210, 243, 38, 0.14) 0%, transparent 42%),
+                radial-gradient(circle at 86% 24%, rgba(25, 114, 88, 0.42) 0%, transparent 48%),
+                linear-gradient(155deg, var(--court-dark) 0%, var(--court-deep) 55%, #051511 100%);
+            background-attachment: fixed;
+            position: relative;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Фоновая сцена с разметкой корта и теннисными мячами */
+        .bg-scene {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .court-lines {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0.14;
+        }
+
+        .bg-ball {
+            position: absolute;
+            filter: drop-shadow(0 28px 40px rgba(0, 0, 0, 0.42));
+            will-change: transform;
+        }
+
+        .bg-ball--hero {
+            width: 340px;
+            height: 340px;
+            top: -55px;
+            right: -65px;
+            opacity: 0.92;
+            animation: floatBallSlow 14s ease-in-out infinite;
+        }
+
+        .bg-ball--left {
+            width: 240px;
+            height: 240px;
+            bottom: 40px;
+            left: -70px;
+            opacity: 0.72;
+            filter: drop-shadow(0 22px 32px rgba(0, 0, 0, 0.35)) blur(0.6px);
+            animation: floatBallReverse 18s ease-in-out infinite;
+        }
+
+        .bg-ball--small {
+            width: 112px;
+            height: 112px;
+            top: 38%;
+            left: 5%;
+            opacity: 0.36;
+            filter: drop-shadow(0 12px 20px rgba(0, 0, 0, 0.3)) blur(1.4px);
+            animation: floatBallSlow 20s ease-in-out infinite reverse;
+        }
+
+        .bg-ball--bottom-right {
+            width: 170px;
+            height: 170px;
+            bottom: -45px;
+            right: 8%;
+            opacity: 0.3;
+            filter: drop-shadow(0 16px 24px rgba(0, 0, 0, 0.32)) blur(1.2px);
+            animation: floatBallReverse 16s ease-in-out infinite;
+        }
+
+        @keyframes floatBallSlow {
+            0%, 100% {
+                transform: translate3d(0, 0, 0) rotate(-18deg);
+            }
+            50% {
+                transform: translate3d(-10px, 16px, 0) rotate(-10deg);
+            }
+        }
+
+        @keyframes floatBallReverse {
+            0%, 100% {
+                transform: translate3d(0, 0, 0) rotate(28deg);
+            }
+            50% {
+                transform: translate3d(12px, -14px, 0) rotate(38deg);
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .bg-ball {
+                animation: none !important;
+            }
+        }
+
+        /* Основной контейнер */
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 1020px;
+            margin: 0 auto;
+            background: var(--surface);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(255, 255, 255, 0.55);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-main);
+            overflow: hidden;
+        }
+
+        .court-ribbon {
+            height: 6px;
+            background: linear-gradient(90deg, var(--court-mid) 0%, var(--ball-lime) 50%, var(--court-mid) 100%);
+        }
+
+        .container-inner {
+            padding: 32px 34px 36px;
+        }
+
+        /* Шапка */
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 24px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .brand-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 16px;
+            background: linear-gradient(145deg, var(--court-mid), var(--court-deep));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            box-shadow: 0 10px 22px rgba(13, 53, 42, 0.28);
+        }
+
+        .brand-icon svg {
+            width: 34px;
+            height: 34px;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 25px;
+            line-height: 1.2;
+            letter-spacing: -0.02em;
+            color: var(--text-primary);
+            font-weight: 800;
+        }
+
+        .subtitle {
+            margin-top: 6px;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            color: var(--text-secondary);
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .subtitle-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--court-accent);
+            box-shadow: 0 0 0 3px rgba(25, 114, 88, 0.18);
+        }
+
+        .club-badge {
+            padding: 8px 14px;
+            border-radius: 999px;
+            background: rgba(19, 82, 64, 0.08);
+            border: 1px solid rgba(19, 82, 64, 0.16);
+            color: var(--court-mid);
+            font-size: 13px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        /* Табло статуса */
+        .scoreboard {
+            background: linear-gradient(135deg, #0d2f26 0%, #071d17 100%);
+            color: #f4faf7;
+            border-radius: var(--radius-md);
+            padding: 18px 22px;
+            margin-bottom: 22px;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 10px 24px rgba(7, 29, 23, 0.18);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .scoreboard::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 240px;
+            height: 100%;
+            background: radial-gradient(circle at 85% 50%, rgba(210, 243, 38, 0.12), transparent 68%);
+            pointer-events: none;
+        }
+
+        .scoreboard-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 18px;
+            flex-wrap: wrap;
+            position: relative;
+            z-index: 1;
+        }
+
+        .status-info {
+            display: flex;
+            gap: 28px;
+            flex-wrap: wrap;
+        }
+
+        .status-item {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            position: relative;
+        }
+
+        .status-item:not(:last-child)::after {
+            content: "";
+            position: absolute;
+            right: -14px;
+            top: 6px;
+            bottom: 6px;
+            width: 1px;
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        .status-value {
+            font-size: 26px;
+            font-weight: 800;
+            line-height: 1.1;
+            color: var(--ball-lime);
+            font-variant-numeric: tabular-nums;
+            letter-spacing: -0.02em;
+        }
+
+        .status-label {
+            font-size: 12px;
+            color: rgba(235, 248, 242, 0.72);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-weight: 600;
+        }
+
+        .last-update {
+            color: rgba(235, 248, 242, 0.78);
+            font-size: 13px;
+            font-variant-numeric: tabular-nums;
+            text-align: right;
+        }
+
+        .scoreboard-progress {
+            height: 4px;
+            margin-top: 14px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.1);
+            overflow: hidden;
+        }
+
+        .scoreboard-progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #27ae60, var(--ball-lime));
+            border-radius: 999px;
+            transition: width 0.3s ease;
+        }
+
+        /* Панель управления */
+        .controls {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            border: none;
+            padding: 13px 22px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 15px;
+            font-weight: 700;
+            transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+        }
+
+        button.primary {
+            background: linear-gradient(135deg, var(--court-accent) 0%, var(--court-mid) 100%);
+            color: #ffffff;
+            box-shadow: 0 8px 20px rgba(19, 82, 64, 0.28);
+        }
+
+        button.primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px rgba(19, 82, 64, 0.34);
+            background: linear-gradient(135deg, #1f8769 0%, #15624d 100%);
+        }
+
+        button.primary:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        button.primary-alt {
+            background: linear-gradient(135deg, #1b6588 0%, #114763 100%);
+            color: #ffffff;
+            box-shadow: 0 8px 20px rgba(17, 71, 99, 0.26);
+        }
+
+        button.primary-alt:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px rgba(17, 71, 99, 0.34);
+            background: linear-gradient(135deg, #2178a1 0%, #155678 100%);
+        }
+
+        button.primary-alt:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        button.secondary {
+            background: var(--surface-solid);
+            color: var(--text-primary);
+            border: 1px solid var(--border-subtle);
+            box-shadow: 0 2px 6px rgba(13, 53, 42, 0.05);
+        }
+
+        button.secondary:hover:not(:disabled) {
+            background: var(--surface-muted);
+            border-color: rgba(13, 53, 42, 0.24);
+            transform: translateY(-1px);
+        }
+
+        button:disabled {
+            background: #9eb0a9;
+            color: #f4f7f5;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .loading-ball {
+            width: 18px;
+            height: 18px;
+            display: inline-block;
+            animation: spin 0.9s linear infinite;
+            flex-shrink: 0;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Панель фильтров */
+        .filters-bar {
+            display: none;
+            flex-direction: column;
+            gap: 12px;
+            padding: 16px 18px;
+            margin-bottom: 22px;
+            background: var(--surface-muted);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+        }
+
+        .filters-bar.visible {
+            display: flex;
+        }
+
+        .filters-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .filter-label {
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--text-muted);
+            margin-right: 4px;
+        }
+
+        .pill {
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 600;
+            background: var(--surface-solid);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-subtle);
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .pill:hover {
+            border-color: var(--court-accent);
+            color: var(--court-mid);
+            transform: none;
+            box-shadow: none;
+        }
+
+        .pill.active {
+            background: var(--court-mid);
+            color: #ffffff;
+            border-color: var(--court-mid);
+            box-shadow: 0 3px 10px rgba(19, 82, 64, 0.22);
+        }
+
+        .toggle-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .toggle-label input {
+            accent-color: var(--court-mid);
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+        }
+
+        /* Карточки дней */
+        .date-section {
+            margin: 14px 0;
+            padding: 18px 20px;
+            background: var(--surface-solid);
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-subtle);
+            border-left: 4px solid var(--court-mid);
+            box-shadow: var(--shadow-card);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .date-section:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 22px rgba(13, 53, 42, 0.1);
+        }
+
+        .date-section.loading {
+            border-left-color: var(--warning);
+            background: var(--warning-bg);
+        }
+
+        .date-section.error {
+            border-left-color: var(--danger);
+            background: var(--danger-bg);
+        }
+
+        .date-section.success {
+            border-left-color: #1f9d6c;
+        }
+
+        .date-section.empty-day {
+            border-left-color: #c5d1cc;
+            background: #fafcfb;
+            padding: 14px 18px;
+        }
+
+        .date-section.empty-day:hover {
+            transform: none;
+            box-shadow: var(--shadow-card);
+        }
+
+        .date-section.hidden-by-filter {
+            display: none;
+        }
+
+        .date-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .date-title-wrap {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .date-section h3 {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-primary);
+            text-transform: capitalize;
+        }
+
+        .day-tag {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            padding: 3px 9px;
+            border-radius: 999px;
+        }
+
+        .day-tag--today {
+            background: var(--ball-lime);
+            color: var(--court-deep);
+        }
+
+        .day-tag--tomorrow {
+            background: rgba(25, 114, 88, 0.14);
+            color: var(--court-mid);
+        }
+
+        .day-tag--weekend {
+            background: rgba(217, 130, 43, 0.14);
+            color: #a65c12;
+        }
+
+        .slot-count-badge {
+            font-size: 13px;
+            font-weight: 700;
+            padding: 4px 11px;
+            border-radius: 999px;
+            font-variant-numeric: tabular-nums;
+            background: rgba(31, 157, 108, 0.12);
+            color: #126b49;
+        }
+
+        .slot-count-badge.empty {
+            background: rgba(118, 139, 132, 0.12);
+            color: var(--text-muted);
+        }
+
+        /* Сетка слотов */
+        .slots-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+            gap: 10px;
+            margin-top: 14px;
+        }
+
+        .slot {
+            padding: 12px 14px;
+            background: linear-gradient(145deg, #f5faf7 0%, #edf6f1 100%);
+            border: 1px solid rgba(19, 82, 64, 0.16);
+            border-radius: var(--radius-sm);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+        }
+
+        .slot:hover {
+            transform: translateY(-2px);
+            border-color: var(--court-accent);
+            box-shadow: 0 6px 14px rgba(19, 82, 64, 0.12);
+        }
+
+        .slot-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .slot-time {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 800;
+            font-size: 16px;
+            color: var(--court-deep);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .slot-duration {
+            font-size: 11px;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 999px;
+            background: rgba(19, 82, 64, 0.1);
+            color: var(--court-mid);
+            white-space: nowrap;
+        }
+
+        .slot-time svg {
+            width: 15px;
+            height: 15px;
+            color: var(--court-accent);
+            flex-shrink: 0;
+        }
+
+        .slot-courts {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+
+        .court-chip {
+            display: inline-flex;
+            align-items: center;
+            padding: 3px 9px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 700;
+            background: var(--court-mid);
+            color: #ffffff;
+            letter-spacing: 0.01em;
+        }
+
+        .court-chip--many {
+            background: #145c47;
+        }
+
+        .no-slots {
+            margin-top: 10px;
+            padding: 10px 14px;
+            background: rgba(214, 69, 69, 0.08);
+            color: var(--danger);
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .loading-text {
+            margin: 8px 0 0;
+            color: #8f5414;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Карточка инструкции */
+        .instruction-card {
+            margin-top: 6px;
+            padding: 22px 24px;
+            background: var(--surface-muted);
+            border: 1px dashed rgba(19, 82, 64, 0.28);
+            border-radius: var(--radius-md);
+        }
+
+        .instruction-card h3 {
+            margin: 0 0 12px;
+            font-size: 16px;
+            color: var(--court-deep);
+        }
+
+        .instruction-list {
+            margin: 0;
+            padding-left: 20px;
+            color: var(--text-secondary);
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        .cors-note {
+            margin: 14px 0 0;
+            padding: 10px 14px;
+            border-radius: 8px;
+            background: rgba(214, 69, 69, 0.08);
+            color: #a93232;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        /* Сообщение о завершении */
+        .completion-banner {
+            margin-top: 18px;
+            padding: 14px 18px;
+            border-radius: var(--radius-md);
+            background: linear-gradient(135deg, rgba(31, 157, 108, 0.14), rgba(210, 243, 38, 0.16));
+            border: 1px solid rgba(19, 82, 64, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .completion-banner strong {
+            color: var(--court-deep);
+            font-size: 15px;
+        }
+
+        .completion-banner span {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        /* Сводная статистика */
+        .summary {
+            background: linear-gradient(145deg, #0d2f26 0%, #071c16 100%);
+            color: #f4faf7;
+            padding: 24px;
+            border-radius: var(--radius-md);
+            margin-top: 26px;
+            box-shadow: 0 12px 30px rgba(7, 29, 23, 0.24);
+        }
+
+        .summary h2 {
+            margin: 0 0 18px;
+            padding-bottom: 12px;
+            font-size: 19px;
+            color: #ffffff;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 14px;
+        }
+
+        .summary-item {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 16px;
+            border-radius: 12px;
+        }
+
+        .summary-item-title {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: rgba(235, 248, 242, 0.68);
+            font-weight: 700;
+        }
+
+        .summary-value {
+            font-size: 32px;
+            font-weight: 800;
+            color: var(--ball-lime);
+            margin: 8px 0 6px;
+            font-variant-numeric: tabular-nums;
+            line-height: 1.1;
+        }
+
+        .summary-sub {
+            font-size: 13px;
+            color: rgba(235, 248, 242, 0.8);
+            text-transform: capitalize;
+        }
+
+        .summary-list {
+            margin-top: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            font-size: 13px;
+        }
+
+        .summary-list-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: rgba(235, 248, 242, 0.88);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .summary-list-row strong {
+            color: var(--ball-lime);
+        }
+
+        .progress-bar {
+            height: 7px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #27ae60, var(--ball-lime));
+            border-radius: 999px;
+            transition: width 0.35s ease;
+        }
+
+        .days-breakdown {
+            margin-top: 22px;
+            padding-top: 18px;
+            border-top: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        .days-breakdown h3 {
+            margin: 0 0 12px;
+            font-size: 15px;
+            color: #eef8f4;
+        }
+
+        .day-bar-row {
+            display: grid;
+            grid-template-columns: 150px 1fr 78px;
+            align-items: center;
+            gap: 12px;
+            margin: 8px 0;
+            font-size: 13px;
+        }
+
+        .day-bar-label {
+            color: rgba(235, 248, 242, 0.84);
+            text-transform: capitalize;
+            white-space: nowrap;
+        }
+
+        .day-bar-count {
+            text-align: right;
+            font-weight: 700;
+            color: var(--ball-lime);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .day-bar-count.zero {
+            color: rgba(235, 248, 242, 0.4);
+            font-weight: 500;
+        }
+
+        .empty-filter-msg {
+            text-align: center;
+            padding: 28px 16px;
+            color: var(--text-muted);
+            font-size: 15px;
+            background: var(--surface-muted);
+            border-radius: var(--radius-md);
+            border: 1px dashed var(--border-subtle);
+        }
+
+        @media (max-width: 680px) {
+            body {
+                padding: 14px 10px 32px;
+            }
+
+            .container-inner {
+                padding: 20px 16px 24px;
+            }
+
+            h1 {
+                font-size: 20px;
+            }
+
+            .status-info {
+                gap: 18px;
+            }
+
+            .status-item:not(:last-child)::after {
+                display: none;
+            }
+
+            .last-update {
+                text-align: left;
+                width: 100%;
+            }
+
+            .slots-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .day-bar-row {
+                grid-template-columns: 115px 1fr 64px;
+                gap: 8px;
+                font-size: 12px;
+            }
+
+            .bg-ball--hero {
+                width: 220px;
+                height: 220px;
+                top: -45px;
+                right: -55px;
+            }
+
+            .bg-ball--left {
+                width: 160px;
+                height: 160px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Фоновый слой: разметка корта и теннисные мячи -->
+    <div class="bg-scene" aria-hidden="true">
+        <svg class="court-lines" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="110" y="70" width="1220" height="760" stroke="#ffffff" stroke-width="2.5" />
+            <line x1="110" y1="165" x2="1330" y2="165" stroke="#ffffff" stroke-width="2" />
+            <line x1="110" y1="735" x2="1330" y2="735" stroke="#ffffff" stroke-width="2" />
+            <line x1="415" y1="165" x2="415" y2="735" stroke="#ffffff" stroke-width="2" />
+            <line x1="1025" y1="165" x2="1025" y2="735" stroke="#ffffff" stroke-width="2" />
+            <line x1="415" y1="450" x2="1025" y2="450" stroke="#ffffff" stroke-width="2" />
+            <line x1="720" y1="50" x2="720" y2="850" stroke="#d2f326" stroke-width="3" stroke-dasharray="10 10" />
+            <line x1="110" y1="450" x2="132" y2="450" stroke="#ffffff" stroke-width="2.5" />
+            <line x1="1308" y1="450" x2="1330" y2="450" stroke="#ffffff" stroke-width="2.5" />
+        </svg>
+
+        <!-- Определения градиентов и клип-маски для теннисного мяча -->
+        <svg aria-hidden="true" style="position: absolute; width: 0; height: 0; overflow: hidden;">
+            <defs>
+                <radialGradient id="tennisBallGrad" cx="34%" cy="30%" r="70%">
+                    <stop offset="0%" stop-color="#f4ff81" />
+                    <stop offset="32%" stop-color="#d2f326" />
+                    <stop offset="72%" stop-color="#a2c70e" />
+                    <stop offset="100%" stop-color="#5d7804" />
+                </radialGradient>
+                <radialGradient id="tennisBallShine" cx="30%" cy="26%" r="36%">
+                    <stop offset="0%" stop-color="rgba(255, 255, 255, 0.55)" />
+                    <stop offset="100%" stop-color="rgba(255, 255, 255, 0)" />
+                </radialGradient>
+                <clipPath id="tennisBallClip">
+                    <circle cx="100" cy="100" r="94" />
+                </clipPath>
+                <symbol id="tennis-ball-svg" viewBox="0 0 200 200">
+                    <circle cx="100" cy="100" r="94" fill="url(#tennisBallGrad)" />
+                    <g clip-path="url(#tennisBallClip)">
+                        <path d="M 32 8 C 82 54, 82 146, 32 192" fill="none" stroke="rgba(40, 56, 4, 0.35)" stroke-width="14" stroke-linecap="round" />
+                        <path d="M 32 8 C 82 54, 82 146, 32 192" fill="none" stroke="#f7fbf4" stroke-width="9" stroke-linecap="round" />
+                        <path d="M 168 8 C 118 54, 118 146, 168 192" fill="none" stroke="rgba(40, 56, 4, 0.35)" stroke-width="14" stroke-linecap="round" />
+                        <path d="M 168 8 C 118 54, 118 146, 168 192" fill="none" stroke="#f7fbf4" stroke-width="9" stroke-linecap="round" />
+                        <circle cx="100" cy="100" r="94" fill="url(#tennisBallShine)" />
+                        <circle cx="100" cy="100" r="93" fill="none" stroke="rgba(255, 255, 255, 0.25)" stroke-width="2" />
+                    </g>
+                </symbol>
+            </defs>
+        </svg>
+
+        <svg class="bg-ball bg-ball--hero" viewBox="0 0 200 200"><use href="#tennis-ball-svg" width="200" height="200" /></svg>
+        <svg class="bg-ball bg-ball--left" viewBox="0 0 200 200"><use href="#tennis-ball-svg" width="200" height="200" /></svg>
+        <svg class="bg-ball bg-ball--small" viewBox="0 0 200 200"><use href="#tennis-ball-svg" width="200" height="200" /></svg>
+        <svg class="bg-ball bg-ball--bottom-right" viewBox="0 0 200 200"><use href="#tennis-ball-svg" width="200" height="200" /></svg>
+    </div>
+
+    <div class="container">
+        <div class="court-ribbon"></div>
+        <div class="container-inner">
+            <header class="header">
+                <div class="brand">
+                    <div class="brand-icon" aria-hidden="true">
+                        <svg viewBox="0 0 200 200"><use href="#tennis-ball-svg" width="200" height="200" /></svg>
+                    </div>
+                    <div>
+                        <h1>Проверка слотов теннисных кортов</h1>
+                        <div class="subtitle">
+                            <span class="subtitle-dot"></span>
+                            <span id="clubSubtitle">ITC by WeGym - Теннисный Центр Царицыно</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="club-badge" id="clubBadge">5 кортов</div>
+            </header>
+
+            <section class="scoreboard" aria-label="Статистика загрузки">
+                <div class="scoreboard-row">
+                    <div class="status-info">
+                        <div class="status-item">
+                            <div class="status-value" id="totalSlots">0</div>
+                            <div class="status-label">Свободных слотов</div>
+                        </div>
+                        <div class="status-item">
+                            <div class="status-value" id="daysLoaded">0/14</div>
+                            <div class="status-label">Дней загружено</div>
+                        </div>
+                        <div class="status-item">
+                            <div class="status-value" id="requestDelay">1с</div>
+                            <div class="status-label">Интервал запросов</div>
+                        </div>
+                    </div>
+                    <div id="lastUpdate" class="last-update">Ожидание запуска</div>
+                </div>
+                <div class="scoreboard-progress">
+                    <div class="scoreboard-progress-fill" id="loadProgressFill"></div>
+                </div>
+            </section>
+
+            <div class="controls">
+                <button id="checkWeGym" class="primary" onclick="checkWeGymSlots()">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="11" cy="11" r="7"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <span id="checkWeGymLabel">WeGym Царицыно (14 дней)</span>
+                </button>
+                <button id="checkFindSport" class="primary-alt" onclick="checkFindSportSlots()">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="11" cy="11" r="7"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <span id="checkFindSportLabel">Lawn (14 дней)</span>
+                </button>
+                <button id="clearBtn" class="secondary" onclick="clearResults()">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="3 6 5 6 21 6"></polyline>
+                        <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                        <path d="M10 11v6"></path>
+                        <path d="M14 11v6"></path>
+                    </svg>
+                    <span>Очистить</span>
+                </button>
+            </div>
+
+            <div id="filtersBar" class="filters-bar" aria-label="Фильтры слотов">
+                <div class="filters-row">
+                    <div class="filter-group" id="timeFilterGroup">
+                        <span class="filter-label">Время:</span>
+                        <button type="button" class="pill active" data-time="all">Любое</button>
+                        <button type="button" class="pill" data-time="morning">Утро (до 12)</button>
+                        <button type="button" class="pill" data-time="day">День (12-17)</button>
+                        <button type="button" class="pill" data-time="evening">Вечер (17-22)</button>
+                        <button type="button" class="pill" data-time="night">Ночь (22+)</button>
+                    </div>
+                    <label class="toggle-label">
+                        <input type="checkbox" id="hideEmptyDays" onchange="onFilterChange()">
+                        <span>Скрыть дни без слотов</span>
+                    </label>
+                </div>
+                <div class="filters-row">
+                    <div class="filter-group" id="courtFilterGroup">
+                        <span class="filter-label">Корт:</span>
+                        <button type="button" class="pill active" data-court="all">Все корты</button>
+                        <button type="button" class="pill" data-court="1">Корт 1</button>
+                        <button type="button" class="pill" data-court="2">Корт 2</button>
+                        <button type="button" class="pill" data-court="3">Корт 3</button>
+                        <button type="button" class="pill" data-court="4">Корт 4</button>
+                        <button type="button" class="pill" data-court="5">Корт 5</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="results"></div>
+            <div id="summary" class="summary" style="display: none;"></div>
+        </div>
+    </div>
+
+    <script>
+        // Карта ID кортов WeGym
+        const courtMap = {
+            'dac0a5e8-2846-11ed-168d-0050568369e4': 'Корт 1',
+            'def72b14-2846-11ed-168d-0050568369e4': 'Корт 2',
+            'e2944ad6-2846-11ed-168d-0050568369e4': 'Корт 3',
+            'e6279414-2846-11ed-168d-0050568369e4': 'Корт 4',
+            'e9d25cc0-2846-11ed-168d-0050568369e4': 'Корт 5'
+        };
+
+        // Конфигурация поддерживаемых площадок
+        const SITES = {
+            wegym: {
+                id: 'wegym',
+                name: 'ITC by WeGym - Теннисный Центр Царицыно',
+                shortName: 'WeGym Царицыно',
+                courtNumbers: ['1', '2', '3', '4', '5']
+            },
+            findsport: {
+                id: 'findsport',
+                name: 'Lawn',
+                shortName: 'Lawn',
+                playgroundId: '4783',
+                courtNumbers: ['1', '2', '3'],
+                courtMap: {
+                    '9028': '1',
+                    '9029': '2',
+                    '9030': '3'
+                },
+                workStartMinutes: 7 * 60, // 07:00
+                workEndMinutes: 24 * 60, // 24:00
+                stepMinutes: 30,
+                minSlotMinutes: 60 // Одиночные 30-минутные окна не показываются
+            }
+        };
+
+        // Конфигурация парсера
+        const CONFIG = {
+            daysToCheck: 14, // Количество проверяемых дней, начиная с сегодня
+            requestDelay: 1000, // Задержка между запросами в мс
+            cacheDuration: 300000, // Время жизни кэша (5 минут)
+            // URL CORS-прокси для FindSport
+            findSportProxyUrl: 'https://findsport-proxy.spartakmsk97.workers.dev/?url='
+        };
+
+        // Состояние приложения и кэш ответов
+        const cache = {
+            wegym: {},
+            findsport: {}
+        };
+        let isChecking = false;
+        let currentSite = SITES.wegym;
+        let totalSlotsCount = 0;
+        let daysLoaded = 0;
+        let lastDates = [];
+        let lastSlotsByDate = {};
+        let activeFilters = {
+            time: 'all',
+            court: 'all',
+            hideEmpty: false
+        };
+
+        // Форматирование локальной даты в YYYY-MM-DD
+        function formatDateKey(date) {
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        // Форматирование минут от полуночи в HH:MM
+        function minutesToTime(totalMinutes) {
+            const hours = Math.floor(totalMinutes / 60);
+            const mins = totalMinutes % 60;
+            return `${String(hours).padStart(2, '0')}:${String(mins).padStart(2, '0')}`;
+        }
+
+        // Форматирование длительности слота
+        function formatDuration(minutes) {
+            const hours = minutes / 60;
+            return `${Number.isInteger(hours) ? hours : hours.toFixed(1)} ч`;
+        }
+
+        // Склонение существительных по числу
+        function pluralize(count, one, few, many) {
+            const mod10 = count % 10;
+            const mod100 = count % 100;
+            if (mod10 === 1 && mod100 !== 11) return `${count} ${one}`;
+            if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return `${count} ${few}`;
+            return `${count} ${many}`;
+        }
+
+        function pluralizeSlots(count) {
+            return pluralize(count, 'слот', 'слота', 'слотов');
+        }
+
+        function pluralizeDays(count) {
+            return pluralize(count, 'день', 'дня', 'дней');
+        }
+
+        function pluralizeCourts(count) {
+            return pluralize(count, 'корт', 'корта', 'кортов');
+        }
+
+        function getTimeBucket(timeStr) {
+            const hour = parseInt(timeStr.split(':')[0], 10);
+            if (hour < 12) return 'morning';
+            if (hour < 17) return 'day';
+            if (hour < 22) return 'evening';
+            return 'night';
+        }
+
+        function getTimeBucketLabel(timeStr) {
+            const bucket = getTimeBucket(timeStr);
+            if (bucket === 'morning') return 'Утро';
+            if (bucket === 'day') return 'День';
+            if (bucket === 'evening') return 'Вечер';
+            return 'Ночь';
+        }
+
+        // Обновление шапки и фильтров кортов под выбранную площадку
+        function setActiveSite(site) {
+            currentSite = site;
+            document.getElementById('clubSubtitle').textContent = site.name;
+            document.getElementById('clubBadge').textContent = pluralizeCourts(site.courtNumbers.length);
+
+            const courtGroup = document.getElementById('courtFilterGroup');
+            activeFilters.court = 'all';
+            courtGroup.innerHTML = `
+                <span class="filter-label">Корт:</span>
+                <button type="button" class="pill active" data-court="all">Все корты</button>
+                ${site.courtNumbers.map(num => `<button type="button" class="pill" data-court="${num}">Корт ${num}</button>`).join('')}
+            `;
+        }
+
+        // Формирование списка дат для проверки
+        function getDatesToCheck() {
+            const dates = [];
+            const today = new Date();
+
+            for (let i = 0; i < CONFIG.daysToCheck; i++) {
+                const date = new Date(today);
+                date.setDate(today.getDate() + i);
+                const dateKey = formatDateKey(date);
+                const dayOfWeek = date.getDay();
+
+                dates.push({
+                    date: date,
+                    dateKey: dateKey,
+                    formatted: date.toLocaleDateString('ru-RU', {
+                        weekday: 'short',
+                        day: '2-digit',
+                        month: '2-digit',
+                        year: 'numeric'
+                    }),
+                    timestamp: Math.floor(date.setHours(0, 0, 0, 0) / 1000),
+                    isToday: i === 0,
+                    isTomorrow: i === 1,
+                    isWeekend: dayOfWeek === 0 || dayOfWeek === 6
+                });
+            }
+            return dates;
+        }
+
+        // Выполнение запроса к API бронирования WeGym
+        async function makeRequest(timestamp, dateKey, dateStr) {
+            if (cache.wegym[dateKey] && (Date.now() - cache.wegym[dateKey].timestamp < CONFIG.cacheDuration)) {
+                console.log(`Используем кэш WeGym для ${dateStr}`);
+                return cache.wegym[dateKey].data;
+            }
+
+            const url = 'https://reservi.ru/api-fit1c/json/v2/';
+
+            const formData = new URLSearchParams();
+            formData.append('method', 'getFitCalendar');
+            formData.append('params[filter_day]', timestamp);
+            formData.append('params[service_id]', '4c590be8-284a-11ed-e888-0050568369e4');
+            formData.append('params[show_type]', 'day');
+            formData.append('params[token]', '');
+            formData.append('params[calendarType]', 'rent');
+            formData.append('params[getAll]', 'Y');
+            formData.append('params[window_width]', '1728');
+            formData.append('params[utm][utm_source]', 'yandex_maps');
+            formData.append('params[utm][referrer]', 'https://yandex.ru/maps/org/wegym/113604721914/?ll=37.651376%2C55.608684&z=16');
+            formData.append('params[utm][source]', 'https://tsaritsyno.tennis-wegym.ru/?utm_source=yandex_maps');
+            formData.append('params[utm][roistat_visit]', '8631582');
+            formData.append('params[utm][utm_source_1362fca0_3747_46fb_894d_e6dc16b52608]', 'yandex_maps');
+            formData.append('params[utm][_ym_uid]', '1761728293806208798');
+            formData.append('isLK', 'false');
+            formData.append('clubs[575773d6-2845-11ed-168d-0050568369e4][id]', '575773d6-2845-11ed-168d-0050568369e4');
+            formData.append('clubs[575773d6-2845-11ed-168d-0050568369e4][title]', 'ITC by WeGym Теннисный Центр Царицыно');
+            formData.append('clubs[575773d6-2845-11ed-168d-0050568369e4][countries][]', 'RU');
+            formData.append('clubs[575773d6-2845-11ed-168d-0050568369e4][current]', 'true');
+            formData.append('clubs[575773d6-2845-11ed-168d-0050568369e4][auth_message_to_user]', 'Код подтверждения будет приходить в WhatsApp, поэтому необходимо указать номер, привязанный к WhatsApp.');
+            formData.append('clubs[575773d6-2845-11ed-168d-0050568369e4][free_registration]', 'false');
+            formData.append('clubs[575773d6-2845-11ed-168d-0050568369e4][time_zone]', 'Europe/Moscow');
+            formData.append('clubs[575773d6-2845-11ed-168d-0050568369e4][timestamp]', '1767991929');
+            formData.append('api_key', '1362fca0-3747-46fb-894d-e6dc16b52608');
+            formData.append('lang', 'ru');
+            formData.append('lang_cookie', '');
+            formData.append('host_type', '');
+
+            try {
+                console.log(`Отправляем запрос для ${dateStr} (timestamp: ${timestamp})`);
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+                        'Accept': 'application/json, text/javascript, */*; q=0.01'
+                    },
+                    body: formData.toString()
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    cache.wegym[dateKey] = {
+                        data: data,
+                        timestamp: Date.now()
+                    };
+                    return data;
+                } else {
+                    console.error(`Ошибка HTTP для ${dateStr}: ${response.status}`);
+                    return null;
+                }
+            } catch (error) {
+                console.error(`Ошибка сети для ${dateStr}:`, error);
+                return null;
+            }
+        }
+
+        // Извлечение слотов WeGym из HTML-блока ответа
+        function extractSlots(html, dateKey) {
+            const slots = [];
+
+            try {
+                const regex = /data-options="([^"]+)"/g;
+                let match;
+
+                while ((match = regex.exec(html)) !== null) {
+                    try {
+                        const jsonStr = match[1].replace(/&quot;/g, '"');
+                        const options = JSON.parse(jsonStr);
+
+                        const courtId = options.room_id;
+                        const courtName = courtMap[courtId] || `Корт (${courtId})`;
+                        const time = options.time;
+                        const parts = time.split(':');
+                        const endHour = (parseInt(parts[0], 10) + 1) % 24;
+                        const minutes = parts[1] || '00';
+                        const endTime = `${String(endHour).padStart(2, '0')}:${minutes}`;
+
+                        slots.push({
+                            court: courtName,
+                            time: time,
+                            endTime: endTime,
+                            timeRange: `${time}-${endTime}`,
+                            dateTime: options.date_time,
+                            durationMinutes: 60,
+                            durationLabel: '1 ч',
+                            courtNumber: courtName.replace('Корт ', '')
+                        });
+                    } catch (e) {
+                        console.error('Ошибка парсинга JSON:', e);
+                    }
+                }
+            } catch (e) {
+                console.error('Ошибка парсинга HTML:', e);
+            }
+
+            slots.sort((a, b) => a.time.localeCompare(b.time));
+
+            if (slots.length > 0) {
+                if (!cache.wegym[dateKey]) cache.wegym[dateKey] = {};
+                cache.wegym[dateKey].slots = slots;
+            }
+
+            return slots;
+        }
+
+        // Выполнение недельного запроса к API FindSport
+        async function makeFindSportRequest(startDateKey) {
+            if (cache.findsport[startDateKey] && (Date.now() - cache.findsport[startDateKey].timestamp < CONFIG.cacheDuration)) {
+                console.log(`Используем кэш FindSport с ${startDateKey}`);
+                return { ok: true, data: cache.findsport[startDateKey].data };
+            }
+
+            const targetUrl = `https://findsport.ru/playground/schedule/${SITES.findsport.playgroundId}?date=${startDateKey}`;
+            const requestUrl = CONFIG.findSportProxyUrl
+                ? `${CONFIG.findSportProxyUrl}${encodeURIComponent(targetUrl)}`
+                : targetUrl;
+
+            try {
+                console.log(`Отправляем запрос FindSport с ${startDateKey}: ${requestUrl}`);
+                const fetchOptions = CONFIG.findSportProxyUrl
+                    ? { method: 'GET' }
+                    : {
+                        method: 'GET',
+                        headers: {
+                            'Accept': 'application/json, */*',
+                            'X-Requested-With': 'XMLHttpRequest'
+                        }
+                    };
+                const response = await fetch(requestUrl, fetchOptions);
+
+                if (!response.ok) {
+                    return {
+                        ok: false,
+                        error: `HTTP ${response.status}`,
+                        isCorsLikely: false
+                    };
+                }
+
+                const data = await response.json();
+                cache.findsport[startDateKey] = {
+                    data: data,
+                    timestamp: Date.now()
+                };
+                return { ok: true, data: data };
+            } catch (error) {
+                console.error(`Ошибка запроса FindSport (${startDateKey}):`, error);
+                return {
+                    ok: false,
+                    error: error.message || 'Failed to fetch',
+                    isCorsLikely: true
+                };
+            }
+        }
+
+        // Инвертирование занятых интервалов FindSport в свободные окна от 60 минут
+        function extractFindSportSlotsForDay(dayBusyMap, dateKey) {
+            const site = SITES.findsport;
+            const busyMap = dayBusyMap || {};
+            const slots = [];
+
+            Object.entries(site.courtMap).forEach(([courtId, courtNum]) => {
+                let runStart = null;
+
+                for (let m = site.workStartMinutes; m < site.workEndMinutes; m += site.stepMinutes) {
+                    const timeStr = minutesToTime(m);
+                    const isBusy = Boolean(
+                        busyMap[timeStr] &&
+                        busyMap[timeStr][courtId] !== undefined &&
+                        busyMap[timeStr][courtId] !== null
+                    );
+
+                    if (!isBusy && runStart === null) {
+                        runStart = m;
+                    } else if (isBusy && runStart !== null) {
+                        const durationMinutes = m - runStart;
+                        if (durationMinutes >= site.minSlotMinutes) {
+                            const startTime = minutesToTime(runStart);
+                            const endTime = minutesToTime(m);
+                            slots.push({
+                                court: `Корт ${courtNum}`,
+                                courtNumber: courtNum,
+                                time: startTime,
+                                endTime: endTime,
+                                timeRange: `${startTime}-${endTime}`,
+                                dateTime: `${dateKey} ${startTime}`,
+                                durationMinutes: durationMinutes,
+                                durationLabel: formatDuration(durationMinutes)
+                            });
+                        }
+                        runStart = null;
+                    }
+                }
+
+                if (runStart !== null) {
+                    const durationMinutes = site.workEndMinutes - runStart;
+                    if (durationMinutes >= site.minSlotMinutes) {
+                        const startTime = minutesToTime(runStart);
+                        const endTime = minutesToTime(site.workEndMinutes);
+                        slots.push({
+                            court: `Корт ${courtNum}`,
+                            courtNumber: courtNum,
+                            time: startTime,
+                            endTime: endTime,
+                            timeRange: `${startTime}-${endTime}`,
+                            dateTime: `${dateKey} ${startTime}`,
+                            durationMinutes: durationMinutes,
+                            durationLabel: formatDuration(durationMinutes)
+                        });
+                    }
+                }
+            });
+
+            slots.sort((a, b) =>
+                a.time.localeCompare(b.time) ||
+                a.endTime.localeCompare(b.endTime) ||
+                Number(a.courtNumber) - Number(b.courtNumber)
+            );
+
+            return slots;
+        }
+
+        // Фильтрация списка слотов по текущим фильтрам UI
+        function filterSlots(slots) {
+            return slots.filter(slot => {
+                if (activeFilters.time !== 'all' && getTimeBucket(slot.time) !== activeFilters.time) {
+                    return false;
+                }
+                if (activeFilters.court !== 'all' && slot.courtNumber !== activeFilters.court) {
+                    return false;
+                }
+                return true;
+            });
+        }
+
+        // Создание DOM-карточки дня
+        function createDateElement(dateInfo, allSlots) {
+            const slots = filterSlots(allSlots);
+            const dateSection = document.createElement('div');
+            dateSection.id = `date-${dateInfo.dateKey}`;
+
+            const isEmpty = slots.length === 0;
+            dateSection.className = `date-section ${isEmpty ? 'empty-day' : 'success'}`;
+            if (isEmpty && activeFilters.hideEmpty) {
+                dateSection.classList.add('hidden-by-filter');
+            }
+
+            const tags = [];
+            if (dateInfo.isToday) {
+                tags.push('<span class="day-tag day-tag--today">Сегодня</span>');
+            } else if (dateInfo.isTomorrow) {
+                tags.push('<span class="day-tag day-tag--tomorrow">Завтра</span>');
+            }
+            if (dateInfo.isWeekend) {
+                tags.push('<span class="day-tag day-tag--weekend">Выходной</span>');
+            }
+
+            const header = document.createElement('div');
+            header.className = 'date-header';
+            header.innerHTML = `
+                <div class="date-title-wrap">
+                    <h3>${dateInfo.formatted}</h3>
+                    ${tags.join('')}
+                </div>
+                <span class="slot-count-badge ${isEmpty ? 'empty' : ''}">
+                    ${isEmpty ? 'Нет слотов' : pluralizeSlots(slots.length)}
+                </span>
+            `;
+            dateSection.appendChild(header);
+
+            if (!isEmpty) {
+                const timeGroups = {};
+                slots.forEach(slot => {
+                    const groupKey = slot.timeRange || slot.time;
+                    if (!timeGroups[groupKey]) {
+                        timeGroups[groupKey] = {
+                            time: slot.time,
+                            endTime: slot.endTime || '',
+                            timeRange: groupKey,
+                            durationLabel: slot.durationLabel || '1 ч',
+                            courts: []
+                        };
+                    }
+                    timeGroups[groupKey].courts.push(slot.courtNumber);
+                });
+
+                const grid = document.createElement('div');
+                grid.className = 'slots-grid';
+
+                const sortedGroups = Object.values(timeGroups).sort((a, b) =>
+                    a.time.localeCompare(b.time) || a.endTime.localeCompare(b.endTime)
+                );
+
+                sortedGroups.forEach(group => {
+                    const courts = [...new Set(group.courts)].sort((a, b) => Number(a) - Number(b));
+                    const courtChips = courts
+                        .map(num => `<span class="court-chip">Корт ${num}</span>`)
+                        .join('');
+
+                    const slotDiv = document.createElement('div');
+                    slotDiv.className = 'slot';
+                    slotDiv.innerHTML = `
+                        <div class="slot-header">
+                            <div class="slot-time">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <circle cx="12" cy="12" r="9"></circle>
+                                    <polyline points="12 7 12 12 15.5 14"></polyline>
+                                </svg>
+                                <span>${group.timeRange}</span>
+                            </div>
+                            <span class="slot-duration">${group.durationLabel}</span>
+                        </div>
+                        <div class="slot-courts">${courtChips}</div>
+                    `;
+                    grid.appendChild(slotDiv);
+                });
+
+                dateSection.appendChild(grid);
+            }
+
+            return dateSection;
+        }
+
+        // Перерисовка загруженных результатов при смене фильтров
+        function rerenderFilteredResults() {
+            if (lastDates.length === 0) return;
+
+            const resultsDiv = document.getElementById('results');
+            const existingCompletion = resultsDiv.querySelector('.completion-banner');
+            const existingLoading = resultsDiv.querySelector('.date-section.loading');
+            const existingErrors = {};
+            resultsDiv.querySelectorAll('.date-section.error').forEach(el => {
+                if (el.dataset.dateKey) {
+                    existingErrors[el.dataset.dateKey] = el;
+                }
+            });
+
+            resultsDiv.innerHTML = '';
+            let visibleCards = 0;
+
+            lastDates.forEach(date => {
+                if (existingErrors[date.dateKey]) {
+                    resultsDiv.appendChild(existingErrors[date.dateKey]);
+                    visibleCards++;
+                    return;
+                }
+                if (date.dateKey in lastSlotsByDate) {
+                    const el = createDateElement(date, lastSlotsByDate[date.dateKey]);
+                    if (!el.classList.contains('hidden-by-filter')) {
+                        visibleCards++;
+                    }
+                    resultsDiv.appendChild(el);
+                }
+            });
+
+            if (existingLoading) {
+                resultsDiv.appendChild(existingLoading);
+                visibleCards++;
+            }
+
+            if (visibleCards === 0) {
+                const emptyMsg = document.createElement('div');
+                emptyMsg.className = 'empty-filter-msg';
+                emptyMsg.textContent = 'По выбранным фильтрам свободных слотов не найдено.';
+                resultsDiv.appendChild(emptyMsg);
+            }
+
+            if (existingCompletion) {
+                resultsDiv.appendChild(existingCompletion);
+            }
+        }
+
+        function onFilterChange() {
+            activeFilters.hideEmpty = document.getElementById('hideEmptyDays').checked;
+            rerenderFilteredResults();
+        }
+
+        // Обновление табло статистики
+        function updateStats(isInitial) {
+            document.getElementById('totalSlots').textContent = totalSlotsCount;
+            document.getElementById('daysLoaded').textContent = `${daysLoaded}/${CONFIG.daysToCheck}`;
+            document.getElementById('requestDelay').textContent = `${CONFIG.requestDelay / 1000}с`;
+
+            const percent = Math.round((daysLoaded / CONFIG.daysToCheck) * 100);
+            document.getElementById('loadProgressFill').style.width = `${percent}%`;
+
+            if (!isInitial) {
+                document.getElementById('lastUpdate').textContent = `Обновлено в ${new Date().toLocaleTimeString('ru-RU')}`;
+            } else {
+                document.getElementById('lastUpdate').textContent = 'Ожидание запуска';
+            }
+        }
+
+        // Отображение сводной статистики
+        function showSummary(allSlotsByDate, dates, site) {
+            const summaryDiv = document.getElementById('summary');
+            summaryDiv.style.display = 'block';
+
+            let totalSlots = 0;
+            const slotsByCourt = {};
+            site.courtNumbers.forEach(num => {
+                slotsByCourt[num] = 0;
+            });
+            const slotsByTime = { 'Утро': 0, 'День': 0, 'Вечер': 0, 'Ночь': 0 };
+
+            dates.forEach(date => {
+                const slots = allSlotsByDate[date.dateKey] || [];
+                totalSlots += slots.length;
+
+                slots.forEach(slot => {
+                    const courtNum = slot.courtNumber;
+                    if (courtNum in slotsByCourt) {
+                        slotsByCourt[courtNum]++;
+                    }
+
+                    const label = getTimeBucketLabel(slot.time);
+                    slotsByTime[label] = (slotsByTime[label] || 0) + 1;
+                });
+            });
+
+            let busiestDay = { date: 'Нет данных', slots: 0 };
+            let maxSlotsInDay = 1;
+            dates.forEach(date => {
+                const slots = allSlotsByDate[date.dateKey] || [];
+                if (slots.length > busiestDay.slots) {
+                    busiestDay = { date: date.formatted, slots: slots.length };
+                }
+                if (slots.length > maxSlotsInDay) {
+                    maxSlotsInDay = slots.length;
+                }
+            });
+
+            summaryDiv.innerHTML = `
+                <h2>
+                    <svg width="22" height="22" viewBox="0 0 200 200" aria-hidden="true"><use href="#tennis-ball-svg" width="200" height="200" /></svg>
+                    <span>Сводная статистика - ${site.shortName} (${pluralizeDays(CONFIG.daysToCheck)})</span>
+                </h2>
+                <div class="summary-grid">
+                    <div class="summary-item">
+                        <div class="summary-item-title">Всего слотов</div>
+                        <div class="summary-value">${totalSlots}</div>
+                        <div class="progress-bar" style="margin-top: 10px;">
+                            <div class="progress-fill" style="width: ${Math.min(100, totalSlots > 0 ? Math.max(8, totalSlots / 2) : 0)}%"></div>
+                        </div>
+                    </div>
+
+                    <div class="summary-item">
+                        <div class="summary-item-title">Больше всего слотов</div>
+                        <div class="summary-value">${busiestDay.slots}</div>
+                        <div class="summary-sub">${busiestDay.date}</div>
+                    </div>
+
+                    <div class="summary-item">
+                        <div class="summary-item-title">По времени суток</div>
+                        <div class="summary-list">
+                            ${Object.entries(slotsByTime).map(([time, count]) => `
+                                <div class="summary-list-row">
+                                    <span>${time}</span>
+                                    <strong>${count}</strong>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <div class="summary-item">
+                        <div class="summary-item-title">По кортам</div>
+                        <div class="summary-list">
+                            ${Object.entries(slotsByCourt).map(([court, count]) => `
+                                <div class="summary-list-row">
+                                    <span>Корт ${court}</span>
+                                    <strong>${count}</strong>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="days-breakdown">
+                    <h3>Распределение по дням</h3>
+                    ${dates.map(date => {
+                        const slots = allSlotsByDate[date.dateKey] || [];
+                        const percent = (slots.length / maxSlotsInDay) * 100;
+                        return `
+                            <div class="day-bar-row">
+                                <span class="day-bar-label">${date.formatted}</span>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: ${percent}%"></div>
+                                </div>
+                                <span class="day-bar-count ${slots.length === 0 ? 'zero' : ''}">${slots.length}</span>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            `;
+        }
+
+        // Управление состоянием кнопок во время загрузки
+        function setControlsLoading(activeButtonId) {
+            const weGymBtn = document.getElementById('checkWeGym');
+            const findSportBtn = document.getElementById('checkFindSport');
+            const clearBtn = document.getElementById('clearBtn');
+            const isBusy = Boolean(activeButtonId);
+
+            weGymBtn.disabled = isBusy;
+            findSportBtn.disabled = isBusy;
+            clearBtn.disabled = isBusy;
+
+            const searchIcon = `
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="7"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+            `;
+            const loadingSpinner = '<svg class="loading-ball" viewBox="0 0 200 200" aria-hidden="true"><use href="#tennis-ball-svg" width="200" height="200" /></svg>';
+
+            if (activeButtonId === 'checkWeGym') {
+                weGymBtn.innerHTML = `${loadingSpinner}<span>Загружаем WeGym...</span>`;
+            } else {
+                weGymBtn.innerHTML = `${searchIcon}<span id="checkWeGymLabel">${SITES.wegym.shortName} (${pluralizeDays(CONFIG.daysToCheck)})</span>`;
+            }
+
+            if (activeButtonId === 'checkFindSport') {
+                findSportBtn.innerHTML = `${loadingSpinner}<span>Загружаем Lawn...</span>`;
+            } else {
+                findSportBtn.innerHTML = `${searchIcon}<span id="checkFindSportLabel">${SITES.findsport.shortName} (${pluralizeDays(CONFIG.daysToCheck)})</span>`;
+            }
+        }
+
+        // Основной цикл проверки слотов WeGym
+        async function checkWeGymSlots() {
+            if (isChecking) return;
+
+            isChecking = true;
+            setActiveSite(SITES.wegym);
+            setControlsLoading('checkWeGym');
+
+            const resultsDiv = document.getElementById('results');
+            const summaryDiv = document.getElementById('summary');
+            const filtersBar = document.getElementById('filtersBar');
+
+            summaryDiv.style.display = 'none';
+            summaryDiv.innerHTML = '';
+            filtersBar.classList.add('visible');
+
+            const dates = getDatesToCheck();
+            lastDates = dates;
+            lastSlotsByDate = {};
+            totalSlotsCount = 0;
+            daysLoaded = 0;
+            updateStats(false);
+
+            resultsDiv.innerHTML = '';
+
+            try {
+                for (let i = 0; i < dates.length; i++) {
+                    const date = dates[i];
+
+                    const loadingElement = document.createElement('div');
+                    loadingElement.className = 'date-section loading';
+                    loadingElement.id = `loading-${date.dateKey}`;
+                    loadingElement.innerHTML = `
+                        <div class="date-header">
+                            <h3>${date.formatted}</h3>
+                            <span class="slot-count-badge empty">${i + 1} / ${dates.length}</span>
+                        </div>
+                        <p class="loading-text">
+                            <svg class="loading-ball" viewBox="0 0 200 200" aria-hidden="true"><use href="#tennis-ball-svg" width="200" height="200" /></svg>
+                            <span>Загружаем расписание WeGym...</span>
+                        </p>
+                    `;
+                    resultsDiv.appendChild(loadingElement);
+
+                    if (i > 0) {
+                        await new Promise(resolve => setTimeout(resolve, CONFIG.requestDelay));
+                    }
+
+                    try {
+                        const data = await makeRequest(date.timestamp, date.dateKey, date.formatted);
+
+                        if (data && !data.isError && data.SLIDER && data.SLIDER.ALL_BLOCK) {
+                            const slots = extractSlots(data.SLIDER.ALL_BLOCK, date.dateKey);
+                            lastSlotsByDate[date.dateKey] = slots;
+                            totalSlotsCount += slots.length;
+
+                            const resultElement = createDateElement(date, slots);
+                            const loadingEl = document.getElementById(`loading-${date.dateKey}`);
+                            if (loadingEl) {
+                                loadingEl.replaceWith(resultElement);
+                            } else {
+                                resultsDiv.appendChild(resultElement);
+                            }
+                        } else {
+                            const errorElement = document.createElement('div');
+                            errorElement.className = 'date-section error';
+                            errorElement.dataset.dateKey = date.dateKey;
+                            errorElement.innerHTML = `
+                                <div class="date-header"><h3>${date.formatted}</h3></div>
+                                <div class="no-slots">Ошибка загрузки данных</div>
+                            `;
+                            const loadingEl = document.getElementById(`loading-${date.dateKey}`);
+                            if (loadingEl) {
+                                loadingEl.replaceWith(errorElement);
+                            } else {
+                                resultsDiv.appendChild(errorElement);
+                            }
+                        }
+                    } catch (error) {
+                        console.error(`Ошибка для ${date.formatted}:`, error);
+                        const errorElement = document.createElement('div');
+                        errorElement.className = 'date-section error';
+                        errorElement.dataset.dateKey = date.dateKey;
+                        errorElement.innerHTML = `
+                            <div class="date-header"><h3>${date.formatted}</h3></div>
+                            <div class="no-slots">Ошибка: ${error.message}</div>
+                        `;
+                        const loadingEl = document.getElementById(`loading-${date.dateKey}`);
+                        if (loadingEl) {
+                            loadingEl.replaceWith(errorElement);
+                        } else {
+                            resultsDiv.appendChild(errorElement);
+                        }
+                    }
+
+                    daysLoaded = i + 1;
+                    updateStats(false);
+                }
+
+                showSummary(lastSlotsByDate, dates, SITES.wegym);
+
+                const completionMsg = document.createElement('div');
+                completionMsg.className = 'completion-banner';
+                completionMsg.innerHTML = `
+                    <strong>Загрузка WeGym завершена</strong>
+                    <span>Найдено ${pluralizeSlots(totalSlotsCount)} за ${pluralizeDays(CONFIG.daysToCheck)}.</span>
+                `;
+                resultsDiv.appendChild(completionMsg);
+            } finally {
+                isChecking = false;
+                setControlsLoading(null);
+                updateStats(false);
+            }
+        }
+
+        // Основной цикл проверки слотов FindSport (загрузка неделями по 7 дней)
+        async function checkFindSportSlots() {
+            if (isChecking) return;
+
+            isChecking = true;
+            setActiveSite(SITES.findsport);
+            setControlsLoading('checkFindSport');
+
+            const resultsDiv = document.getElementById('results');
+            const summaryDiv = document.getElementById('summary');
+            const filtersBar = document.getElementById('filtersBar');
+
+            summaryDiv.style.display = 'none';
+            summaryDiv.innerHTML = '';
+            filtersBar.classList.add('visible');
+
+            const dates = getDatesToCheck();
+            lastDates = dates;
+            lastSlotsByDate = {};
+            totalSlotsCount = 0;
+            daysLoaded = 0;
+            updateStats(false);
+
+            resultsDiv.innerHTML = '';
+
+            // Разбиваем диапазон дат на недельные блоки по 7 дней
+            const weekChunks = [];
+            for (let i = 0; i < dates.length; i += 7) {
+                weekChunks.push(dates.slice(i, i + 7));
+            }
+
+            let hadSuccess = false;
+
+            try {
+                for (let c = 0; c < weekChunks.length; c++) {
+                    const chunk = weekChunks[c];
+                    const startDate = chunk[0];
+                    const endDate = chunk[chunk.length - 1];
+                    const loadingId = `loading-week-${startDate.dateKey}`;
+
+                    const loadingElement = document.createElement('div');
+                    loadingElement.className = 'date-section loading';
+                    loadingElement.id = loadingId;
+                    loadingElement.innerHTML = `
+                        <div class="date-header">
+                            <h3>Неделя ${c + 1}: ${startDate.formatted} - ${endDate.formatted}</h3>
+                            <span class="slot-count-badge empty">Запрос ${c + 1} / ${weekChunks.length}</span>
+                        </div>
+                        <p class="loading-text">
+                            <svg class="loading-ball" viewBox="0 0 200 200" aria-hidden="true"><use href="#tennis-ball-svg" width="200" height="200" /></svg>
+                            <span>Загружаем расписание Lawn...</span>
+                        </p>
+                    `;
+                    resultsDiv.appendChild(loadingElement);
+
+                    if (c > 0) {
+                        await new Promise(resolve => setTimeout(resolve, CONFIG.requestDelay));
+                    }
+
+                    const result = await makeFindSportRequest(startDate.dateKey);
+                    const loadingEl = document.getElementById(loadingId);
+
+                    if (result.ok && result.data && typeof result.data === 'object') {
+                        hadSuccess = true;
+                        const fragment = document.createDocumentFragment();
+
+                        chunk.forEach(date => {
+                            const dayBusyMap = result.data[date.dateKey] || {};
+                            const slots = extractFindSportSlotsForDay(dayBusyMap, date.dateKey);
+                            lastSlotsByDate[date.dateKey] = slots;
+                            totalSlotsCount += slots.length;
+                            fragment.appendChild(createDateElement(date, slots));
+                        });
+
+                        if (loadingEl) {
+                            loadingEl.replaceWith(fragment);
+                        } else {
+                            resultsDiv.appendChild(fragment);
+                        }
+                    } else {
+                        const corsHint = result.isCorsLikely
+                            ? ' Вероятно, findsport.ru заблокировал кросс-доменный запрос (CORS). Для работы с GitHub Pages или локального файла укажите URL прокси в CONFIG.findSportProxyUrl.'
+                            : '';
+
+                        const errorElement = document.createElement('div');
+                        errorElement.className = 'date-section error';
+                        errorElement.dataset.dateKey = startDate.dateKey;
+                        errorElement.innerHTML = `
+                            <div class="date-header"><h3>Неделя ${c + 1}: ${startDate.formatted} - ${endDate.formatted}</h3></div>
+                            <div class="no-slots">Ошибка загрузки Lawn (${result.error}).${corsHint}</div>
+                        `;
+
+                        if (loadingEl) {
+                            loadingEl.replaceWith(errorElement);
+                        } else {
+                            resultsDiv.appendChild(errorElement);
+                        }
+                    }
+
+                    daysLoaded = Math.min(dates.length, daysLoaded + chunk.length);
+                    updateStats(false);
+                }
+
+                if (hadSuccess) {
+                    showSummary(lastSlotsByDate, dates, SITES.findsport);
+
+                    const completionMsg = document.createElement('div');
+                    completionMsg.className = 'completion-banner';
+                    completionMsg.innerHTML = `
+                        <strong>Загрузка Lawn завершена</strong>
+                        <span>Найдено ${pluralizeSlots(totalSlotsCount)} (окна от 1 ч) за ${pluralizeDays(CONFIG.daysToCheck)}.</span>
+                    `;
+                    resultsDiv.appendChild(completionMsg);
+                }
+            } finally {
+                isChecking = false;
+                setControlsLoading(null);
+                updateStats(false);
+            }
+        }
+
+        // Сброс фильтров к значениям по умолчанию
+        function resetFilters() {
+            activeFilters = { time: 'all', court: 'all', hideEmpty: false };
+            document.getElementById('hideEmptyDays').checked = false;
+            document.querySelectorAll('#timeFilterGroup .pill').forEach(p => {
+                p.classList.toggle('active', p.dataset.time === 'all');
+            });
+            document.querySelectorAll('#courtFilterGroup .pill').forEach(p => {
+                p.classList.toggle('active', p.dataset.court === 'all');
+            });
+        }
+
+        // Сброс результатов и отображение инструкции
+        function clearResults() {
+            const resultsDiv = document.getElementById('results');
+            const summaryDiv = document.getElementById('summary');
+            const filtersBar = document.getElementById('filtersBar');
+
+            resultsDiv.innerHTML = '';
+            summaryDiv.style.display = 'none';
+            summaryDiv.innerHTML = '';
+            filtersBar.classList.remove('visible');
+            resetFilters();
+
+            lastDates = [];
+            lastSlotsByDate = {};
+            totalSlotsCount = 0;
+            daysLoaded = 0;
+            updateStats(true);
+
+            const instruction = document.createElement('div');
+            instruction.className = 'instruction-card';
+            instruction.innerHTML = `
+                <h3>Инструкция</h3>
+                <ol class="instruction-list">
+                    <li>Выберите площадку: "${SITES.wegym.shortName}" (5 кортов) или "${SITES.findsport.shortName}" (3 корта, окна от 1 ч).</li>
+                    <li>Скрипт проверит свободные слоты на сегодня и следующие ${pluralizeDays(CONFIG.daysToCheck - 1)}.</li>
+                    <li>Для WeGym отправляется 1 запрос в день, для Lawn - 1 запрос на неделю (7 дней). Ответы кэшируются на 5 минут.</li>
+                    <li>После загрузки можно фильтровать слоты по времени суток, номеру корта и скрывать пустые дни.</li>
+                </ol>
+                <p class="cors-note">
+                    <strong>CORS:</strong> FindSport может блокировать прямые запросы с других доменов (включая GitHub Pages). Для обхода укажите URL своего прокси (например, Cloudflare Worker) в переменной CONFIG.findSportProxyUrl.
+                </p>
+            `;
+            resultsDiv.appendChild(instruction);
+        }
+
+        // Инициализация кнопок фильтров
+        function initFilters() {
+            document.getElementById('timeFilterGroup').addEventListener('click', function (e) {
+                const btn = e.target.closest('button[data-time]');
+                if (!btn) return;
+                this.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+                btn.classList.add('active');
+                activeFilters.time = btn.dataset.time;
+                rerenderFilteredResults();
+            });
+
+            document.getElementById('courtFilterGroup').addEventListener('click', function (e) {
+                const btn = e.target.closest('button[data-court]');
+                if (!btn) return;
+                this.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+                btn.classList.add('active');
+                activeFilters.court = btn.dataset.court;
+                rerenderFilteredResults();
+            });
+        }
+
+        // Инициализация при загрузке страницы
+        document.addEventListener('DOMContentLoaded', function () {
+            setActiveSite(SITES.wegym);
+            setControlsLoading(null);
+            initFilters();
+            clearResults();
+        });
+    </script>
+</body>
+
+</html>
