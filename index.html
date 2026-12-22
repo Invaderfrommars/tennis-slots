@@ -693,6 +693,44 @@
             background: #145c47;
         }
 
+        /* Карточка составного слота со сменой корта */
+        .slot--split {
+            background: linear-gradient(145deg, #fffdf7 0%, #fff6e5 100%);
+            border-color: rgba(217, 130, 43, 0.36);
+        }
+
+        .slot--split:hover {
+            border-color: var(--warning);
+            box-shadow: 0 6px 14px rgba(217, 130, 43, 0.16);
+        }
+
+        .slot--split .slot-duration {
+            background: rgba(217, 130, 43, 0.16);
+            color: #9c5309;
+        }
+
+        .split-segments {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .split-segment-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 12px;
+            color: var(--text-secondary);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .court-chip--split {
+            background: #b86614;
+            padding: 2px 8px;
+            font-size: 11px;
+        }
+
         .no-slots {
             margin-top: 10px;
             padding: 10px 14px;
@@ -1440,68 +1478,176 @@
             }
         }
 
-        // Инвертирование занятых интервалов FindSport в свободные окна от 60 минут
+        // Инвертирование занятых интервалов FindSport в свободные окна от 60 минут (включая составные со сменой корта)
         function extractFindSportSlotsForDay(dayBusyMap, dateKey) {
             const site = SITES.findsport;
             const busyMap = dayBusyMap || {};
             const slots = [];
+            const courtEntries = Object.entries(site.courtMap);
 
-            Object.entries(site.courtMap).forEach(([courtId, courtNum]) => {
-                let runStart = null;
+            // Карта свободных кортов по каждому 30-минутному интервалу рабочего дня
+            const freeCourtsByMinute = {};
+            const coveredBySameCourt = {};
 
-                for (let m = site.workStartMinutes; m < site.workEndMinutes; m += site.stepMinutes) {
-                    const timeStr = minutesToTime(m);
+            for (let m = site.workStartMinutes; m < site.workEndMinutes; m += site.stepMinutes) {
+                const timeStr = minutesToTime(m);
+                const freeCourts = [];
+                courtEntries.forEach(([courtId, courtNum]) => {
                     const isBusy = Boolean(
                         busyMap[timeStr] &&
                         busyMap[timeStr][courtId] !== undefined &&
                         busyMap[timeStr][courtId] !== null
                     );
-
-                    if (!isBusy && runStart === null) {
-                        runStart = m;
-                    } else if (isBusy && runStart !== null) {
-                        const durationMinutes = m - runStart;
-                        if (durationMinutes >= site.minSlotMinutes) {
-                            const startTime = minutesToTime(runStart);
-                            const endTime = minutesToTime(m);
-                            slots.push({
-                                court: `Корт ${courtNum}`,
-                                courtNumber: courtNum,
-                                time: startTime,
-                                endTime: endTime,
-                                timeRange: `${startTime}-${endTime}`,
-                                dateTime: `${dateKey} ${startTime}`,
-                                durationMinutes: durationMinutes,
-                                durationLabel: formatDuration(durationMinutes)
-                            });
-                        }
-                        runStart = null;
+                    if (!isBusy) {
+                        freeCourts.push(courtNum);
                     }
-                }
+                });
+                freeCourtsByMinute[m] = freeCourts;
+            }
 
-                if (runStart !== null) {
-                    const durationMinutes = site.workEndMinutes - runStart;
+            // 1. Собираем непрерывные окна от 60 минут на одном корте
+            courtEntries.forEach(([, courtNum]) => {
+                let runStart = null;
+
+                const flushRun = (runEnd) => {
+                    const durationMinutes = runEnd - runStart;
                     if (durationMinutes >= site.minSlotMinutes) {
                         const startTime = minutesToTime(runStart);
-                        const endTime = minutesToTime(site.workEndMinutes);
+                        const endTime = minutesToTime(runEnd);
                         slots.push({
                             court: `Корт ${courtNum}`,
                             courtNumber: courtNum,
+                            courtNumbers: [courtNum],
                             time: startTime,
                             endTime: endTime,
                             timeRange: `${startTime}-${endTime}`,
                             dateTime: `${dateKey} ${startTime}`,
                             durationMinutes: durationMinutes,
-                            durationLabel: formatDuration(durationMinutes)
+                            durationLabel: formatDuration(durationMinutes),
+                            isSplit: false
+                        });
+
+                        for (let cm = runStart; cm < runEnd; cm += site.stepMinutes) {
+                            coveredBySameCourt[cm] = true;
+                        }
+                    }
+                };
+
+                for (let m = site.workStartMinutes; m < site.workEndMinutes; m += site.stepMinutes) {
+                    const isFree = freeCourtsByMinute[m].includes(courtNum);
+                    if (isFree && runStart === null) {
+                        runStart = m;
+                    } else if (!isFree && runStart !== null) {
+                        flushRun(m);
+                        runStart = null;
+                    }
+                }
+
+                if (runStart !== null) {
+                    flushRun(site.workEndMinutes);
+                }
+            });
+
+            // 2. Собираем составные окна (со сменой корта), если 30-минутные слоты не покрыты одним кортом,
+            // но стыкуются со свободными слотами на других кортах и образуют окно от 60 минут
+            const addedSplitRanges = new Set();
+            let uncoveredStart = null;
+
+            const flushUncoveredRun = (uncoveredEnd) => {
+                let winStart = uncoveredStart;
+                let winEnd = uncoveredEnd;
+
+                if (winEnd - winStart < site.minSlotMinutes) {
+                    const prevMinute = winStart - site.stepMinutes;
+                    const nextMinute = winEnd;
+                    const hasPrev = Boolean(freeCourtsByMinute[prevMinute] && freeCourtsByMinute[prevMinute].length > 0);
+                    const hasNext = Boolean(freeCourtsByMinute[nextMinute] && freeCourtsByMinute[nextMinute].length > 0);
+
+                    if (!hasPrev && !hasNext) {
+                        return; // Одиночный 30-минутный слот без соседних свободных кортов
+                    }
+                    if (hasPrev) {
+                        winStart = prevMinute;
+                    }
+                    if (hasNext) {
+                        winEnd = nextMinute + site.stepMinutes;
+                    }
+                }
+
+                const durationMinutes = winEnd - winStart;
+                if (durationMinutes < site.minSlotMinutes) {
+                    return;
+                }
+
+                const startTime = minutesToTime(winStart);
+                const endTime = minutesToTime(winEnd);
+                const timeRange = `${startTime}-${endTime}`;
+                if (addedSplitRanges.has(timeRange)) {
+                    return;
+                }
+                addedSplitRanges.add(timeRange);
+
+                // Формируем сегменты по смене доступных кортов
+                const segments = [];
+                const involvedCourts = new Set();
+
+                for (let m = winStart; m < winEnd; m += site.stepMinutes) {
+                    const courts = [...freeCourtsByMinute[m]].sort((a, b) => Number(a) - Number(b));
+                    courts.forEach(c => involvedCourts.add(c));
+                    const courtsKey = courts.join(',');
+                    const segStart = minutesToTime(m);
+                    const segEnd = minutesToTime(m + site.stepMinutes);
+
+                    const prevSeg = segments[segments.length - 1];
+                    if (prevSeg && prevSeg.courtsKey === courtsKey) {
+                        prevSeg.endTime = segEnd;
+                        prevSeg.timeRange = `${prevSeg.startTime}-${segEnd}`;
+                    } else {
+                        segments.push({
+                            startTime: segStart,
+                            endTime: segEnd,
+                            timeRange: `${segStart}-${segEnd}`,
+                            courts: courts,
+                            courtsKey: courtsKey
                         });
                     }
                 }
-            });
+
+                const sortedCourts = [...involvedCourts].sort((a, b) => Number(a) - Number(b));
+                slots.push({
+                    court: `Смена корта (${sortedCourts.map(c => `Корт ${c}`).join(', ')})`,
+                    courtNumber: 'split',
+                    courtNumbers: sortedCourts,
+                    time: startTime,
+                    endTime: endTime,
+                    timeRange: timeRange,
+                    dateTime: `${dateKey} ${startTime}`,
+                    durationMinutes: durationMinutes,
+                    durationLabel: formatDuration(durationMinutes),
+                    isSplit: true,
+                    segments: segments
+                });
+            };
+
+            for (let m = site.workStartMinutes; m < site.workEndMinutes; m += site.stepMinutes) {
+                const isUncoveredFree = freeCourtsByMinute[m].length > 0 && !coveredBySameCourt[m];
+                if (isUncoveredFree && uncoveredStart === null) {
+                    uncoveredStart = m;
+                } else if (!isUncoveredFree && uncoveredStart !== null) {
+                    flushUncoveredRun(m);
+                    uncoveredStart = null;
+                }
+            }
+
+            if (uncoveredStart !== null) {
+                flushUncoveredRun(site.workEndMinutes);
+            }
 
             slots.sort((a, b) =>
                 a.time.localeCompare(b.time) ||
                 a.endTime.localeCompare(b.endTime) ||
-                Number(a.courtNumber) - Number(b.courtNumber)
+                Number(a.isSplit ? 1 : 0) - Number(b.isSplit ? 1 : 0) ||
+                Number(a.courtNumber || 0) - Number(b.courtNumber || 0)
             );
 
             return slots;
@@ -1513,8 +1659,14 @@
                 if (activeFilters.time !== 'all' && getTimeBucket(slot.time) !== activeFilters.time) {
                     return false;
                 }
-                if (activeFilters.court !== 'all' && slot.courtNumber !== activeFilters.court) {
-                    return false;
+                if (activeFilters.court !== 'all') {
+                    if (slot.courtNumbers) {
+                        if (!slot.courtNumbers.includes(activeFilters.court)) {
+                            return false;
+                        }
+                    } else if (slot.courtNumber !== activeFilters.court) {
+                        return false;
+                    }
                 }
                 return true;
             });
@@ -1558,47 +1710,80 @@
             if (!isEmpty) {
                 const timeGroups = {};
                 slots.forEach(slot => {
-                    const groupKey = slot.timeRange || slot.time;
+                    const groupKey = `${slot.isSplit ? 'split' : 'single'}:${slot.timeRange || slot.time}`;
                     if (!timeGroups[groupKey]) {
                         timeGroups[groupKey] = {
                             time: slot.time,
                             endTime: slot.endTime || '',
-                            timeRange: groupKey,
+                            timeRange: slot.timeRange || slot.time,
                             durationLabel: slot.durationLabel || '1 ч',
+                            isSplit: Boolean(slot.isSplit),
+                            segments: slot.segments || [],
                             courts: []
                         };
                     }
-                    timeGroups[groupKey].courts.push(slot.courtNumber);
+                    if (!slot.isSplit) {
+                        timeGroups[groupKey].courts.push(slot.courtNumber);
+                    }
                 });
 
                 const grid = document.createElement('div');
                 grid.className = 'slots-grid';
 
                 const sortedGroups = Object.values(timeGroups).sort((a, b) =>
-                    a.time.localeCompare(b.time) || a.endTime.localeCompare(b.endTime)
+                    a.time.localeCompare(b.time) ||
+                    a.endTime.localeCompare(b.endTime) ||
+                    Number(a.isSplit ? 1 : 0) - Number(b.isSplit ? 1 : 0)
                 );
 
                 sortedGroups.forEach(group => {
-                    const courts = [...new Set(group.courts)].sort((a, b) => Number(a) - Number(b));
-                    const courtChips = courts
-                        .map(num => `<span class="court-chip">Корт ${num}</span>`)
-                        .join('');
-
                     const slotDiv = document.createElement('div');
-                    slotDiv.className = 'slot';
-                    slotDiv.innerHTML = `
-                        <div class="slot-header">
-                            <div class="slot-time">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                    <circle cx="12" cy="12" r="9"></circle>
-                                    <polyline points="12 7 12 12 15.5 14"></polyline>
-                                </svg>
-                                <span>${group.timeRange}</span>
+                    slotDiv.className = group.isSplit ? 'slot slot--split' : 'slot';
+
+                    if (group.isSplit) {
+                        const segmentRows = group.segments.map(seg => `
+                            <div class="split-segment-row">
+                                <span>${seg.timeRange}</span>
+                                <span class="slot-courts">
+                                    ${seg.courts.map(num => `<span class="court-chip court-chip--split">Корт ${num}</span>`).join('')}
+                                </span>
                             </div>
-                            <span class="slot-duration">${group.durationLabel}</span>
-                        </div>
-                        <div class="slot-courts">${courtChips}</div>
-                    `;
+                        `).join('');
+
+                        slotDiv.innerHTML = `
+                            <div class="slot-header">
+                                <div class="slot-time">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <circle cx="12" cy="12" r="9"></circle>
+                                        <polyline points="12 7 12 12 15.5 14"></polyline>
+                                    </svg>
+                                    <span>${group.timeRange}</span>
+                                </div>
+                                <span class="slot-duration">${group.durationLabel} - переход</span>
+                            </div>
+                            <div class="split-segments">${segmentRows}</div>
+                        `;
+                    } else {
+                        const courts = [...new Set(group.courts)].sort((a, b) => Number(a) - Number(b));
+                        const courtChips = courts
+                            .map(num => `<span class="court-chip">Корт ${num}</span>`)
+                            .join('');
+
+                        slotDiv.innerHTML = `
+                            <div class="slot-header">
+                                <div class="slot-time">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <circle cx="12" cy="12" r="9"></circle>
+                                        <polyline points="12 7 12 12 15.5 14"></polyline>
+                                    </svg>
+                                    <span>${group.timeRange}</span>
+                                </div>
+                                <span class="slot-duration">${group.durationLabel}</span>
+                            </div>
+                            <div class="slot-courts">${courtChips}</div>
+                        `;
+                    }
+
                     grid.appendChild(slotDiv);
                 });
 
@@ -1684,6 +1869,7 @@
             summaryDiv.style.display = 'block';
 
             let totalSlots = 0;
+            let splitSlotsCount = 0;
             const slotsByCourt = {};
             site.courtNumbers.forEach(num => {
                 slotsByCourt[num] = 0;
@@ -1695,9 +1881,13 @@
                 totalSlots += slots.length;
 
                 slots.forEach(slot => {
-                    const courtNum = slot.courtNumber;
-                    if (courtNum in slotsByCourt) {
-                        slotsByCourt[courtNum]++;
+                    if (slot.isSplit) {
+                        splitSlotsCount++;
+                    } else {
+                        const courtNum = slot.courtNumber;
+                        if (courtNum in slotsByCourt) {
+                            slotsByCourt[courtNum]++;
+                        }
                     }
 
                     const label = getTimeBucketLabel(slot.time);
@@ -1758,6 +1948,12 @@
                                     <strong>${count}</strong>
                                 </div>
                             `).join('')}
+                            ${splitSlotsCount > 0 ? `
+                                <div class="summary-list-row">
+                                    <span>С переходом</span>
+                                    <strong>${splitSlotsCount}</strong>
+                                </div>
+                            ` : ''}
                         </div>
                     </div>
                 </div>
@@ -2117,7 +2313,6 @@
             });
         }
 
-        
         // Инициализация при загрузке страницы
         document.addEventListener('DOMContentLoaded', function () {
             setActiveSite(SITES.wegym);
